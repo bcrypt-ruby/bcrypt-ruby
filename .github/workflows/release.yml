@@ -56,6 +56,20 @@ jobs:
 
       - name: Publish to RubyGems
         uses: rubygems/release-gem@v1
+        if: matrix.ruby != 'jruby'
+
+      # `rake release` always builds the "ruby" platform gem, even on JRuby,
+      # so pushing it from this job is rejected as a repush of the gem the
+      # CRuby job publishes. Build and push the "java" platform gem instead.
+      - name: Configure trusted publishing credentials
+        uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+        if: matrix.ruby == 'jruby'
+
+      - name: Publish java gem to RubyGems
+        run: |
+          bundle exec rake java gem
+          gem push pkg/bcrypt-*-java.gem
+        if: matrix.ruby == 'jruby'
 
       - name: Create GitHub release
         run: |
