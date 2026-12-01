@@ -114,6 +114,14 @@ describe "Comparing a hashed password with a secret" do
   specify "should compare unsuccessfully to anything besides original secret" do
     expect((@password == "@secret")).to be(false)
   end
+
+  specify "should raise an InvalidSalt error when the hash is well formed but rejected by bcrypt" do
+    # The JRuby implementation raises its own error for these
+    skip if RUBY_ENGINE == 'jruby'
+
+    password = BCrypt::Password.new("$2z$05$" + "a" * 53)
+    expect { password == @secret }.to raise_error(BCrypt::Errors::InvalidSalt)
+  end
 end
 
 describe "Validating a generated salt" do

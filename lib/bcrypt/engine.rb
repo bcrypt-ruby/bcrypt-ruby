@@ -67,7 +67,7 @@ module BCrypt
           else
             secret = secret.to_s
             secret = secret.byteslice(0, MAX_SECRET_BYTESIZE) if secret && secret.bytesize > MAX_SECRET_BYTESIZE
-            __bc_crypt(secret, salt)
+            __bc_crypt(secret, salt) or raise Errors::InvalidSalt.new("invalid salt")
           end
         else
           raise Errors::InvalidSalt.new("invalid salt")
