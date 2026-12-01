@@ -98,9 +98,7 @@ static VALUE bc_crypt(VALUE self, VALUE key, VALUE setting) {
     value = bc_crypt_nogvl((void *)&args);
 #endif
 
-    if(!value || !args.data) return Qnil;
-
-    out = rb_str_new2(value);
+    out = value ? rb_str_new2(value) : Qnil;
 
     RB_GC_GUARD(key);
     RB_GC_GUARD(setting);

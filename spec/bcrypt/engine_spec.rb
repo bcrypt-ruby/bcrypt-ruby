@@ -70,6 +70,20 @@ describe "Generating BCrypt hashes" do
     expect { BCrypt::Engine.hash_secret(@password, 'nino') }.to raise_error(BCrypt::Errors::InvalidSalt)
   end
 
+  specify "should raise an InvalidSalt error if the salt is well formed but rejected by bcrypt" do
+    # The JRuby implementation raises its own error for these
+    skip if RUBY_ENGINE == 'jruby'
+
+    [
+      "$2z$05$abcdefghijklmnopqrstuv", # unsupported version
+      "$2a$99$abcdefghijklmnopqrstuv", # cost too high
+      "$2a$00$abcdefghijklmnopqrstuv", # cost too low
+    ].each do |salt|
+      expect(BCrypt::Engine.valid_salt?(salt)).to eq(true)
+      expect { BCrypt::Engine.hash_secret(@password, salt) }.to raise_error(BCrypt::Errors::InvalidSalt)
+    end
+  end
+
   specify "should raise an InvalidSecret error if the secret is invalid" do
     expect { BCrypt::Engine.hash_secret(MyInvalidSecret.new, @salt) }.to raise_error(BCrypt::Errors::InvalidSecret)
     expect { BCrypt::Engine.hash_secret(nil, @salt) }.not_to raise_error
